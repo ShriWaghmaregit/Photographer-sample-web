@@ -1,0 +1,6 @@
+{
+  "name": "LUMORA — Wedding Stories",
+  "description": "A luxury editorial wedding photography and cinematic filmmaking studio website featuring interactive portfolios, packages, date availability, instant price estimation, multi-step booking, album tracking, and a demo admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

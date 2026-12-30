@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ivory: #F8F6F1;
+  --color-charcoal: #191919;
+  --color-champagne: #B89A69;
+  --color-champagne-dark: #9B7D4E;
+  --color-beige: #EAE4DA;
+  --color-muted: #5F5A53;
+  --color-surface: #FFFFFF;
+
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, Cambria, serif;
+}
+
+@layer base {
+  html {
+    background-color: #F8F6F1;
+    color: #191919;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    background-color: #F8F6F1;
+    color: #191919;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-editorial-marquee {
+  animation: marqueeScroll 36s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-editorial-marquee {
+    animation: none;
+  }
+}
+
+@keyframes marqueeTrack {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-editorial-marquee-run {
+  animation: marqueeTrack 22s linear infinite;
+  will-change: transform;
+}
+
+/* 3D Metallic Champagne-Gold Logo Intro Styles */
+.lumora-3d-stage {
+  perspective: 1200px;
+}
+
+.lumora-3d-preserve {
+  transform-style: preserve-3d;
+}
+
+.lumora-3d-extrude {
+  color: #3f3018;
+  text-shadow:
+    0 1px 0 #70562b,
+    0 2px 0 #5b4522,
+    0 3px 0 #483619,
+    0 4px 0 #362812,
+    0 5px 0 #261c0c,
+    0 6px 10px rgba(0, 0, 0, 0.85),
+    0 16px 32px rgba(0, 0, 0, 0.78),
+    0 0 36px rgba(184, 154, 105, 0.18);
+}
+
+.lumora-gold-metal {
+  background: linear-gradient(
+    180deg,
+    #fdf3d3 0%,
+    #e5c585 26%,
+    #b89a69 52%,
+    #876838 76%,
+    #e2c68b 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(212, 178, 122, 0.22));
+}
+
+@keyframes metallicSheen {
+  0% {
+    background-position: -140% 0;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    background-position: 240% 0;
+    opacity: 0;
+  }
+}
+
+.lumora-metal-sheen {
+  background: linear-gradient(
+    112deg,
+    transparent 35%,
+    rgba(255, 248, 224, 0.75) 48%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(244, 219, 162, 0.55) 53%,
+    transparent 65%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: metallicSheen 2.1s cubic-bezier(0.22, 1, 0.36, 1) 1.35s 1 forwards;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lumora-metal-sheen {
+    display: none;
+  }
+}
+
+/* Luxury Micro-Interactions & Loading States */
+.lux-btn {
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.lux-btn:hover:not(:disabled) {
+  transform: scale(1.022) translateY(-1px);
+  box-shadow: 0 10px 24px -10px rgba(25, 25, 25, 0.28);
+}
+
+.lux-btn:active:not(:disabled) {
+  transform: scale(0.985) translateY(0);
+  box-shadow: 0 4px 12px -6px rgba(25, 25, 25, 0.22);
+}
+
+.lux-btn:focus-visible {
+  outline: 2px solid #b89a69;
+  outline-offset: 2px;
+}
+
+.lux-input {
+  transition:
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lux-input:focus {
+  border-color: #b89a69;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(184, 154, 105, 0.16);
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.lumora-skeleton {
+  background: linear-gradient(
+    90deg,
+    #eae4da 25%,
+    #f5f1ea 50%,
+    #eae4da 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-btn,
+  .lux-input {
+    transition: none;
+  }
+  .lux-btn:hover:not(:disabled),
+  .lux-btn:active:not(:disabled) {
+    transform: none;
+  }
+  .lumora-skeleton {
+    animation: none;
+  }
+}
+
+/* Custom print aesthetics */
+@media print {
+  header, footer, .no-print {
+    display: none !important;
+  }
+}
