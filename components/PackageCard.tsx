@@ -7,13 +7,13 @@ import type { PackageItem } from '@/lib/types';
 import { cn, formatINR } from '@/lib/utils';
 
 export function PackageCard({ pkg }: { pkg: PackageItem }) {
-  return (
+  const card = (
     <article
       className={cn(
-        'flex flex-col h-full rounded-sm p-7 sm:p-8 transition-colors duration-200 border',
+        'flex flex-col h-full rounded-[2px] p-7 sm:p-8 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] border',
         pkg.popular
-          ? 'bg-[#191919] text-[#F8F6F1] border-[#191919]'
-          : 'bg-white text-[#191919] border-[#EAE4DA] hover:border-[#B89A69]'
+          ? 'bg-[#191919] text-[#F8F6F1] border-transparent'
+          : 'bg-white text-[#191919] border-[#EAE4DA] hover:border-[#B89A69] hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(25,25,25,0.16)]'
       )}
     >
       <div className="mb-6">
@@ -100,4 +100,14 @@ export function PackageCard({ pkg }: { pkg: PackageItem }) {
       </div>
     </article>
   );
+
+  if (pkg.popular) {
+    return (
+      <div className="package-spotlight-frame h-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1">
+        {card}
+      </div>
+    );
+  }
+
+  return card;
 }

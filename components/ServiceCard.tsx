@@ -10,15 +10,19 @@ import { EditorialImage } from './EditorialImage';
 export function ServiceCard({
   service,
   variant = 'full',
+  displayIndex,
 }: {
   service: ServiceItem;
   variant?: 'preview' | 'full';
+  displayIndex?: string;
 }) {
+  const indexLabel = displayIndex ?? service.index;
+
   if (variant === 'preview') {
     return (
       <Link
         href={`/services#${service.slug}`}
-        className="group flex flex-col h-full rounded-sm border border-[#EAE4DA] bg-white overflow-hidden transition-colors hover:border-[#B89A69]"
+        className="group flex flex-col h-full rounded-sm border border-[#EAE4DA] bg-white overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-[#B89A69] hover:shadow-[0_18px_38px_-18px_rgba(25,25,25,0.18)]"
       >
         <div className="aspect-[4/3] w-full overflow-hidden">
           <EditorialImage
@@ -28,12 +32,12 @@ export function ServiceCard({
             tone={service.tone}
             fallbackTitle={service.name}
             className="h-full w-full"
-            imgClassName="group-hover:scale-[1.04]"
+            imgClassName="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
           />
         </div>
         <div className="p-6 flex flex-col flex-1">
           <p className="text-xs text-[#5F5A53] tabular-nums mb-2">
-            {service.index} · From {formatINR(service.startingPrice)}
+            {indexLabel} · From {formatINR(service.startingPrice)}
           </p>
           <h3 className="font-editorial text-2xl font-medium text-[#191919] mb-2 group-hover:text-[#9B7D4E] transition-colors">
             {service.name}
@@ -41,9 +45,9 @@ export function ServiceCard({
           <p className="text-sm text-[#5F5A53] leading-relaxed flex-1">
             {service.shortDescription}
           </p>
-          <div className="mt-5 pt-4 border-t border-[#EAE4DA] flex items-center justify-between text-xs font-medium tracking-[0.06em] text-[#191919]">
+          <div className="mt-5 pt-4 border-t border-[#EAE4DA] group-hover:border-[#B89A69]/40 transition-colors flex items-center justify-between text-xs font-medium tracking-[0.06em] text-[#191919]">
             <span>Explore Service</span>
-            <ArrowUpRight className="h-4 w-4 text-[#B89A69] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight className="h-4 w-4 text-[#B89A69] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
         </div>
       </Link>

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
 export function Lumora3DIntro() {
-  const [visible, setVisible] = useState(true);
+  const [phase, setPhase] = useState<'active' | 'curtain' | 'done'>('active');
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -22,18 +22,28 @@ export function Lumora3DIntro() {
     document.body.dataset.introLock = 'true';
     document.body.style.overflow = 'hidden';
 
-    // Exact 5.0-second cinematic reveal (shorter serene fade if reduced motion is preferred)
-    const durationMs = prefersReduced ? 1800 : 4450;
-    const hideTimer = window.setTimeout(() => {
+    // Open luxury silk curtain / camera shutter wipe smoothly
+    const revealAtMs = prefersReduced ? 1100 : 2850;
+    const finishAtMs = prefersReduced ? 1600 : 3950;
+
+    const curtainTimer = window.setTimeout(() => {
       if (!active) return;
       delete document.body.dataset.introLock;
       document.body.style.overflow = '';
-      setVisible(false);
-    }, durationMs);
+      setPhase('curtain');
+    }, revealAtMs);
+
+    const doneTimer = window.setTimeout(() => {
+      if (!active) return;
+      delete document.body.dataset.introLock;
+      document.body.style.overflow = '';
+      setPhase('done');
+    }, finishAtMs);
 
     return () => {
       active = false;
-      window.clearTimeout(hideTimer);
+      window.clearTimeout(curtainTimer);
+      window.clearTimeout(doneTimer);
       delete document.body.dataset.introLock;
       document.body.style.overflow = '';
     };
@@ -41,47 +51,83 @@ export function Lumora3DIntro() {
 
   return (
     <AnimatePresence>
-      {visible && (
+      {phase !== 'done' && (
         <motion.div
-          key="lumora-3d-intro"
+          key="lumora-curtain-preloader"
           initial={{ opacity: 1 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, pointerEvents: 'none' }}
-          transition={{ duration: reducedMotion ? 0.45 : 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-[150] flex items-center justify-center overflow-hidden bg-[#060605] select-none no-print"
-          aria-label="LUMORA — Where Moments Become Forever."
+          transition={{ duration: 0.2 }}
+          className={[
+            'fixed inset-0 z-[150] flex items-center justify-center overflow-hidden select-none no-print',
+            phase === 'curtain' ? 'pointer-events-none' : '',
+          ].join(' ')}
+          aria-label="LUMORA — Where Moments Become Forever"
         >
-          {/* 0–1s: Subtle cinematic golden ambient key light emerging from darkness */}
+          {/* Upper Silk Shutter Curtain Panel */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.72 }}
-            animate={{ opacity: [0, 0.9, 0.78], scale: [0.72, 1.05, 1.1] }}
-            transition={{ duration: reducedMotion ? 0.8 : 4.2, times: [0, 0.32, 1], ease: [0.16, 1, 0.3, 1] }}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
+            initial={{ y: '0%' }}
+            animate={{ y: phase === 'curtain' ? '-100%' : '0%' }}
+            transition={{
+              duration: reducedMotion ? 0.45 : 0.95,
+              ease: [0.76, 0, 0.24, 1],
+            }}
+            className="absolute inset-x-0 top-0 h-1/2 bg-[#0b0a09] border-b border-[#B89A69]/35 will-change-transform"
+          />
+
+          {/* Lower Silk Shutter Curtain Panel */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ y: '0%' }}
+            animate={{ y: phase === 'curtain' ? '100%' : '0%' }}
+            transition={{
+              duration: reducedMotion ? 0.45 : 0.95,
+              ease: [0.76, 0, 0.24, 1],
+            }}
+            className="absolute inset-x-0 bottom-0 h-1/2 bg-[#0b0a09] border-t border-[#B89A69]/35 will-change-transform"
+          />
+
+          {/* Subtle champagne-gold seam flash right as shutter opens */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={
+              phase === 'curtain'
+                ? { scaleX: 1, opacity: [0.9, 0] }
+                : { scaleX: 0.35, opacity: 0.35 }
+            }
+            transition={{ duration: phase === 'curtain' ? 0.65 : 1.4, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-[#E5C585] to-transparent z-20"
+          />
+
+          {/* Ambient warm studio key light */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{
+              opacity: phase === 'curtain' ? 0 : 0.78,
+              scale: phase === 'curtain' ? 1.15 : 1,
+            }}
+            transition={{ duration: reducedMotion ? 0.4 : 0.85, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-none absolute inset-0 z-[2]"
             style={{
               background:
-                'radial-gradient(ellipse 62% 48% at 50% 48%, rgba(196, 162, 101, 0.22) 0%, rgba(120, 92, 50, 0.08) 38%, rgba(6, 6, 5, 0) 72%)',
+                'radial-gradient(ellipse 58% 46% at 50% 50%, rgba(196, 162, 101, 0.2) 0%, rgba(120, 92, 50, 0.06) 42%, rgba(11, 10, 9, 0) 74%)',
             }}
           />
 
-          {/* Soft vertical studio beam behind the metallic letters */}
-          {!reducedMotion && (
-            <motion.div
-              initial={{ opacity: 0, scaleY: 0.5 }}
-              animate={{ opacity: [0, 0.55, 0.35], scaleY: [0.5, 1, 1.05] }}
-              transition={{ duration: 3.4, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 h-[78vh] w-[48vw] max-w-[680px] blur-3xl"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(226, 198, 142, 0.14) 0%, rgba(184, 154, 105, 0.06) 55%, transparent 100%)',
-              }}
-            />
-          )}
-
-          {/* 3D Perspective Stage */}
-          <div className="lumora-3d-stage relative z-10 flex flex-col items-center justify-center px-6 text-center">
-            {/* Moving 3D Champagne-Gold Photographer Camera positioned dead-center behind LUMORA */}
+          {/* Centered Brand Mark + Subtle Moving 3D Camera Backdrop */}
+          <motion.div
+            initial={{ opacity: 1, scale: 1 }}
+            animate={{
+              opacity: phase === 'curtain' ? 0 : 1,
+              scale: phase === 'curtain' ? 0.96 : 1,
+            }}
+            transition={{ duration: reducedMotion ? 0.3 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="lumora-3d-stage relative z-10 flex flex-col items-center justify-center px-6 text-center"
+          >
+            {/* Moving 3D Champagne-Gold Photographer Camera positioned behind LUMORA */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 flex items-center justify-center -translate-y-[8%] lumora-3d-preserve"
@@ -90,41 +136,30 @@ export function Lumora3DIntro() {
                 initial={
                   reducedMotion
                     ? { opacity: 0 }
-                    : {
-                        opacity: 0,
-                        scale: 0.78,
-                        rotateY: -18,
-                        rotateX: 11,
-                        y: 26,
-                        z: -150,
-                      }
+                    : { opacity: 0, scale: 0.84, rotateY: -14, rotateX: 8, y: 18, z: -130 }
                 }
                 animate={
                   reducedMotion
-                    ? { opacity: 0.42 }
+                    ? { opacity: 0.36 }
                     : {
-                        opacity: [0, 0.62, 0.54, 0.48],
-                        scale: [0.78, 1.0, 1.07, 1.12],
-                        rotateY: [-18, 6, -5, 2],
-                        rotateX: [11, -3, 2, 0],
-                        y: [26, -6, 2, -2],
-                        z: [-150, -95, -75, -60],
+                        opacity: [0, 0.48, 0.42],
+                        scale: [0.84, 1.0, 1.06],
+                        rotateY: [-14, 5, -2],
+                        rotateX: [8, -2, 0],
+                        y: [18, -4, 0],
+                        z: [-130, -85, -65],
                       }
                 }
-                transition={{
-                  duration: reducedMotion ? 0.9 : 4.4,
-                  times: reducedMotion ? undefined : [0, 0.38, 0.72, 1],
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="relative shrink-0 w-[92vw] max-w-[820px] aspect-video"
+                transition={{ duration: reducedMotion ? 0.7 : 2.7, ease: [0.16, 1, 0.3, 1] }}
+                className="relative shrink-0 w-[86vw] max-w-[740px] aspect-video"
               >
                 <div
                   className="relative h-full w-full"
                   style={{
                     WebkitMaskImage:
-                      'radial-gradient(ellipse 68% 72% at 50% 50%, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 94%)',
+                      'radial-gradient(ellipse 68% 72% at 50% 50%, rgba(0,0,0,1) 48%, rgba(0,0,0,0) 92%)',
                     maskImage:
-                      'radial-gradient(ellipse 68% 72% at 50% 50%, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 94%)',
+                      'radial-gradient(ellipse 68% 72% at 50% 50%, rgba(0,0,0,1) 48%, rgba(0,0,0,0) 92%)',
                   }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -134,110 +169,49 @@ export function Lumora3DIntro() {
                     referrerPolicy="no-referrer"
                     decoding="sync"
                     fetchPriority="high"
-                    className="h-full w-full object-contain brightness-95 contrast-105"
+                    className="h-full w-full object-contain brightness-90 contrast-105"
                   />
-
-                  {/* Subtle warm golden lens flare breathing inside the prime lens glass */}
-                  {!reducedMotion && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.7 }}
-                      animate={{ opacity: [0, 0.65, 0.25, 0.55], scale: [0.7, 1.12, 0.95, 1.18] }}
-                      transition={{
-                        duration: 3.6,
-                        delay: 0.65,
-                        times: [0, 0.35, 0.68, 1],
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                      className="pointer-events-none absolute left-[64%] top-[55%] h-[28%] w-[20%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
-                      style={{
-                        background:
-                          'radial-gradient(circle, rgba(255, 232, 178, 0.52) 0%, rgba(198, 160, 96, 0.22) 45%, rgba(0, 0, 0, 0) 75%)',
-                      }}
-                    />
-                  )}
                 </div>
-
-                {/* Subtle center vignette behind the LUMORA letters so gold typography stays razor-sharp */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-[6%] top-[34%] h-[34%] rounded-full blur-2xl"
                   style={{
                     background:
-                      'radial-gradient(ellipse at center, rgba(6, 6, 5, 0.58) 0%, rgba(6, 6, 5, 0.24) 52%, rgba(6, 6, 5, 0) 80%)',
+                      'radial-gradient(ellipse at center, rgba(11, 10, 9, 0.65) 0%, rgba(11, 10, 9, 0.3) 54%, rgba(11, 10, 9, 0) 82%)',
                   }}
                 />
               </motion.div>
             </div>
 
-            {/* 1–3s: 3D Metallic LUMORA Logo */}
-            <motion.div
-              initial={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, rotateX: 24, rotateY: -10, scale: 0.88, y: 18 }
-              }
-              animate={
-                reducedMotion
-                  ? { opacity: 1 }
-                  : { opacity: 1, rotateX: 0, rotateY: 0, scale: 1, y: 0 }
-              }
-              transition={{
-                duration: reducedMotion ? 0.7 : 1.9,
-                delay: reducedMotion ? 0 : 0.75,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="relative z-10 lumora-3d-preserve"
-            >
-              {/* Layered 3D Metallic Extrusion Stack */}
-              <div className="relative inline-block">
-                <span
-                  aria-hidden="true"
-                  className="lumora-3d-extrude font-editorial text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] font-semibold tracking-[0.26em] sm:tracking-[0.3em] pl-[0.26em] sm:pl-[0.3em] leading-none block"
-                >
-                  LUMORA
-                </span>
+            {/* Single Clean Metallic Champagne-Gold LUMORA Wordmark (No Duplicate Stacked Text) */}
+            <div className="relative z-10 overflow-hidden py-1">
+              <motion.p
+                initial={{ y: reducedMotion ? '0%' : '105%', opacity: 0 }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{ duration: reducedMotion ? 0.5 : 0.95, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="lumora-gold-single font-editorial text-5xl sm:text-7xl md:text-8xl lg:text-[7.2rem] font-semibold tracking-[0.26em] sm:tracking-[0.32em] pl-[0.26em] sm:pl-[0.32em] leading-none"
+              >
+                LUMORA
+              </motion.p>
+            </div>
 
-                {/* Main Specular Champagne-Gold Metallic Face */}
-                <h1 className="lumora-gold-metal font-editorial text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] font-semibold tracking-[0.26em] sm:tracking-[0.3em] pl-[0.26em] sm:pl-[0.3em] leading-none absolute inset-0">
-                  LUMORA
-                </h1>
+            <motion.span
+              aria-hidden="true"
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 0.85 }}
+              transition={{ duration: reducedMotion ? 0.4 : 0.8, delay: 0.72, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 my-4 block h-px w-24 sm:w-32 bg-[#B89A69]"
+            />
 
-                {/* Subtle Metallic Light Reflection Sweep */}
-                {!reducedMotion && (
-                  <span
-                    aria-hidden="true"
-                    className="lumora-metal-sheen font-editorial text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] font-semibold tracking-[0.26em] sm:tracking-[0.3em] pl-[0.26em] sm:pl-[0.3em] leading-none absolute inset-0 pointer-events-none"
-                  >
-                    LUMORA
-                  </span>
-                )}
-              </div>
-
-              {/* Subtle grounded shadow beneath 3D logo */}
-              <div
-                aria-hidden="true"
-                className="mx-auto mt-3 sm:mt-4 h-3 w-[72%] rounded-full blur-xl opacity-70"
-                style={{
-                  background:
-                    'radial-gradient(ellipse at center, rgba(184, 154, 105, 0.32) 0%, rgba(0, 0, 0, 0.9) 65%, transparent 100%)',
-                }}
-              />
-            </motion.div>
-
-            {/* 3–4s: Tagline fades in directly below LUMORA */}
             <motion.p
               initial={{ opacity: 0, y: reducedMotion ? 0 : 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: reducedMotion ? 0.5 : 0.95,
-                delay: reducedMotion ? 0.3 : 2.75,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="relative z-10 mt-4 sm:mt-6 font-sans text-[11px] sm:text-xs md:text-[13px] font-medium tracking-[0.34em] sm:tracking-[0.42em] pl-[0.34em] sm:pl-[0.42em] text-[#E6D3B0]/90"
+              transition={{ duration: reducedMotion ? 0.4 : 0.75, delay: 0.92, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 font-sans text-[11px] sm:text-xs md:text-[13px] font-medium tracking-[0.32em] sm:tracking-[0.4em] pl-[0.32em] sm:pl-[0.4em] text-[#E6D3B0]/92"
             >
-              WHERE MOMENTS BECOME FOREVER.
+              WHERE MOMENTS BECOME FOREVER
             </motion.p>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

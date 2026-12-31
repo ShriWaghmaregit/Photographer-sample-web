@@ -19,6 +19,7 @@ const IMG = {
   bride: '/images/portrait_royal_bride.jpg',
   reception: '/images/ceremony_reception.jpg',
   founder: '/images/founder_studio_portrait.jpg',
+  groomPheras: '/images/ceremony_groom_pheras.jpg',
 };
 
 export const INITIAL_PORTFOLIO: PortfolioItem[] = [
@@ -104,19 +105,19 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
   },
   {
     id: 'pf-06',
-    title: 'Silver Gelatin Veil Study',
+    title: 'Candlelit Mandap Arrival',
     couple: 'Nisha & Aditya',
     category: 'Candid Photography',
     location: 'Maheshwar Fort (Demo)',
     date: 'September 2025',
-    description: 'A quiet monochrome study focusing on gesture, architecture, and the drifting edge of an embroidered dupatta.',
-    image: IMG.bride,
-    imageAlt: 'Black and white editorial portrait of a bride standing in a carved heritage archway',
-    objectPosition: '50% 18%',
-    tone: 'mono',
+    description: 'An atmospheric twilight walk beneath carved sandstone arches glowing with brass oil lamps on the way to the mandap.',
+    image: IMG.groomPheras,
+    imageAlt: 'Indian groom in an ivory embroidered sherwani walking through candlelit heritage palace arches toward the mandap at dusk',
+    objectPosition: 'center top',
+    tone: 'natural',
     aspect: 'portrait',
     featured: true,
-    cameraSpec: '50mm · f/2.0 · 1/500s · ISO 400',
+    cameraSpec: '50mm · f/1.4 · 1/250s · ISO 640',
   },
   {
     id: 'pf-07',

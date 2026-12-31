@@ -80,7 +80,7 @@ export function Footer() {
         </div>
 
         <div className="mt-14 pt-6 border-t border-[#2A2A2A] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#F8F6F1]/60">
-          <p>© {new Date().getFullYear()} {settings.brandName}. ALL RIGHTS RESERVED.</p>
+          <p>© 2027 {settings.brandName}. ALL RIGHTS RESERVED.</p>
           <p>Sample content, pricing, reviews &amp; bookings are illustrative only. Stored locally in your browser.</p>
         </div>
 

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { PortfolioItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -18,14 +19,31 @@ const INTERACTION_RESUME_MS = 2000;
 export function CurvedPhotoCarousel({ items, totalCount }: CurvedPhotoCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [hoveringActive, setHoveringActive] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [isFinePointer, setIsFinePointer] = useState(false);
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const pointerStartX = useRef<number | null>(null);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const draggedRef = useRef(false);
   const resumeTimerRef = useRef<number | null>(null);
 
+  const cursorX = useMotionValue(0);
+  const cursorY = useMotionValue(0);
+  const smoothCursorX = useSpring(cursorX, { stiffness: 360, damping: 28, mass: 0.4 });
+  const smoothCursorY = useSpring(cursorY, { stiffness: 360, damping: 28, mass: 0.4 });
+
   const count = items.length;
+
+  useEffect(() => {
+    const fine =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(pointer: fine)').matches ?? false) &&
+      !(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+    queueMicrotask(() => setIsFinePointer(fine));
+  }, []);
 
   const scheduleResume = useCallback(() => {
     setIsPaused(true);
@@ -82,7 +100,30 @@ export function CurvedPhotoCarousel({ items, totalCount }: CurvedPhotoCarouselPr
     };
   }, []);
 
-  // Mouse / pen drag handlers (touch handled separately below for maximum mobile responsiveness)
+  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isFinePointer || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    cursorX.set(e.clientX - rect.left);
+    cursorY.set(e.clientY - rect.top);
+  };
+
+  const handleActiveTiltMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isFinePointer) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      rx: -py * 8.5,
+      ry: px * 10.5,
+    });
+  };
+
+  const handleActiveTiltLeave = () => {
+    setHoveringActive(false);
+    setTilt({ rx: 0, ry: 0 });
+  };
+
+  // Mouse / pen drag handlers
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'touch') return;
     pointerStartX.current = e.clientX;
@@ -184,10 +225,13 @@ export function CurvedPhotoCarousel({ items, totalCount }: CurvedPhotoCarouselPr
           </Link>
         </div>
 
-        {/* 3D Cylindrical Carousel Stage */}
+        {/* 3D Cylindrical Carousel Stage with Floating "View Story" Magnetic Cursor */}
         <div
+          ref={stageRef}
           tabIndex={0}
           onKeyDown={handleKeyDown}
+          onMouseMove={handleStageMouseMove}
+          onMouseLeave={handleActiveTiltLeave}
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
           onPointerCancel={() => {
@@ -203,9 +247,36 @@ export function CurvedPhotoCarousel({ items, totalCount }: CurvedPhotoCarouselPr
           role="region"
           aria-roledescription="carousel"
           aria-label="Featured wedding stories 3D carousel"
-          className="relative mx-auto h-[320px] sm:h-[400px] lg:h-[450px] w-full max-w-6xl select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B89A69] rounded-sm cursor-grab active:cursor-grabbing"
+          className={cn(
+            'relative mx-auto h-[320px] sm:h-[400px] lg:h-[450px] w-full max-w-6xl select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B89A69] rounded-sm',
+            hoveringActive && isFinePointer ? 'cursor-none' : 'cursor-grab active:cursor-grabbing'
+          )}
           style={{ perspective: '1350px' }}
         >
+          {/* Floating Circular Magnetic Pill Cursor ("View Story") */}
+          {isFinePointer && (
+            <AnimatePresence>
+              {hoveringActive && (
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ scale: 0.35, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.35, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    x: smoothCursorX,
+                    y: smoothCursorY,
+                    translateX: '-50%',
+                    translateY: '-50%',
+                  }}
+                  className="pointer-events-none absolute top-0 left-0 z-40 h-20 w-20 rounded-full bg-[#B89A69]/95 text-[#191919] shadow-[0_14px_32px_rgba(0,0,0,0.45)] flex items-center justify-center text-[10px] font-semibold uppercase tracking-[0.14em] text-center leading-tight px-2"
+                >
+                  View Story
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
+
           <div
             className="relative h-full w-full flex items-center justify-center"
             style={{ transformStyle: 'preserve-3d' }}
@@ -216,32 +287,42 @@ export function CurvedPhotoCarousel({ items, totalCount }: CurvedPhotoCarouselPr
               const isVisible = absOffset <= 2;
               const isActive = offset === 0;
 
-              // Lightweight CSS 3D cylindrical curve math with seamless wrap-around
+              // Lightweight CSS 3D cylindrical curve math with seamless wrap-around + mouse-tilt on active card
               const clampedOffset = Math.max(-2.6, Math.min(2.6, offset));
-              const rotateY = clampedOffset * -24;
-              const translateX = clampedOffset * 62; // percentage of card width
-              const translateZ = -Math.min(absOffset, 3) * 130;
-              const scale = isActive ? 1 : absOffset === 1 ? 0.85 : absOffset === 2 ? 0.7 : 0.58;
+              const rotateY = clampedOffset * -24 + (isActive ? tilt.ry : 0);
+              const rotateX = isActive ? tilt.rx : 0;
+              const translateX = clampedOffset * 62;
+              const translateZ = -Math.min(absOffset, 3) * 130 + (isActive && hoveringActive ? 22 : 0);
+              const scale = isActive ? (hoveringActive ? 1.02 : 1) : absOffset === 1 ? 0.85 : absOffset === 2 ? 0.7 : 0.58;
               const opacity = isActive ? 1 : absOffset === 1 ? 0.72 : absOffset === 2 ? 0.36 : 0;
 
               return (
                 <div
                   key={item.id}
+                  onMouseEnter={isActive ? () => setHoveringActive(true) : undefined}
+                  onMouseMove={isActive ? handleActiveTiltMove : undefined}
+                  onMouseLeave={isActive ? handleActiveTiltLeave : undefined}
                   onClick={() => {
                     if (draggedRef.current) return;
                     if (!isActive) selectSlide(idx);
                   }}
                   style={{
-                    transform: `translate3d(${translateX}%, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                    transform: `translate3d(${translateX}%, 0, ${translateZ}px) rotateY(${rotateY}deg) rotateX(${rotateX}deg) scale(${scale})`,
                     opacity,
                     zIndex: 20 - absOffset,
                     pointerEvents: isVisible ? 'auto' : 'none',
                   }}
                   className={cn(
-                    'absolute w-[74vw] sm:w-[48vw] md:w-[44vw] lg:w-[460px] aspect-[4/3] rounded-sm overflow-hidden transition-[transform,opacity,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform border',
-                    isActive
+                    'absolute w-[74vw] sm:w-[48vw] md:w-[44vw] lg:w-[460px] aspect-[4/3] rounded-sm overflow-hidden will-change-transform border',
+                    isActive && hoveringActive
+                      ? 'transition-[opacity,box-shadow,border-color] duration-200 border-[#E5C585]/85 shadow-[0_32px_80px_rgba(0,0,0,0.72)]'
+                      : 'transition-[transform,opacity,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
+                    isActive && !hoveringActive
                       ? 'border-[#B89A69]/65 shadow-[0_28px_72px_rgba(0,0,0,0.68)]'
-                      : 'border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.5)] cursor-pointer'
+                      : '',
+                    !isActive
+                      ? 'border-white/10 shadow-[0_18px_40px_rgba(0,0,0,0.5)] cursor-pointer'
+                      : ''
                   )}
                 >
                   {isActive ? (
@@ -251,7 +332,10 @@ export function CurvedPhotoCarousel({ items, totalCount }: CurvedPhotoCarouselPr
                       onClick={(e) => {
                         if (draggedRef.current) e.preventDefault();
                       }}
-                      className="block h-full w-full group"
+                      className={cn(
+                        'block h-full w-full group',
+                        isFinePointer ? 'cursor-none' : 'cursor-pointer'
+                      )}
                       aria-label={`Open ${item.title} in portfolio`}
                     >
                       <EditorialImage
@@ -260,8 +344,9 @@ export function CurvedPhotoCarousel({ items, totalCount }: CurvedPhotoCarouselPr
                         objectPosition={item.objectPosition}
                         tone={item.tone}
                         fallbackTitle={item.title}
+                        reveal={false}
                         className="h-full w-full"
-                        imgClassName="pointer-events-none select-none group-hover:scale-[1.04]"
+                        imgClassName="pointer-events-none select-none group-hover:scale-[1.05]"
                       />
                     </Link>
                   ) : (
@@ -271,6 +356,7 @@ export function CurvedPhotoCarousel({ items, totalCount }: CurvedPhotoCarouselPr
                       objectPosition={item.objectPosition}
                       tone={item.tone}
                       fallbackTitle={item.title}
+                      reveal={false}
                       className="h-full w-full"
                       imgClassName="pointer-events-none select-none"
                     />

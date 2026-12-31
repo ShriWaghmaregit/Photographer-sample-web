@@ -3,7 +3,13 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { TEAM_MEMBERS, STUDIO_TIMELINE, SAMPLE_AWARDS } from '@/lib/data/demoData';
 import { EditorialImage } from '@/components/EditorialImage';
-import { PageFade, Reveal } from '@/components/MotionPrimitives';
+import {
+  EditorialHeading,
+  EditorialText,
+  HairlineRule,
+  PageFade,
+  Reveal,
+} from '@/components/MotionPrimitives';
 import { ScrollTextHighlight } from '@/components/ScrollTextHighlight';
 
 export const metadata: Metadata = {
@@ -18,12 +24,13 @@ export default function AboutPage() {
       <div className="bg-[#F8F6F1]">
         {/* Header */}
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-14 border-b border-[#EAE4DA]">
-          <p className="text-xs tracking-[0.16em] text-[#9B7D4E] font-medium mb-3">
+          <HairlineRule className="w-12 mb-4" />
+          <EditorialText className="text-xs tracking-[0.16em] text-[#9B7D4E] font-medium mb-3" delay={0.04}>
             About the Studio · Fictional Demo Profile
-          </p>
-          <h1 className="font-editorial text-4xl sm:text-6xl font-medium text-[#191919] leading-[1.08] max-w-3xl mb-6">
+          </EditorialText>
+          <EditorialHeading as="h1" className="font-editorial text-4xl sm:text-6xl font-medium text-[#191919] leading-[1.08] max-w-3xl mb-6">
             LUMORA — Wedding Stories
-          </h1>
+          </EditorialHeading>
           <ScrollTextHighlight
             text="“LUMORA was created with one simple belief: every wedding deserves to be remembered beautifully. Our creative team combines artistic photography, cinematic filmmaking and emotional storytelling to preserve timeless memories.”"
             as="p"
@@ -133,30 +140,30 @@ export default function AboutPage() {
         {/* Company Journey Timeline */}
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-24">
           <div className="max-w-2xl mb-12">
-            <p className="text-xs tracking-[0.14em] text-[#9B7D4E] font-medium mb-2">
+            <HairlineRule className="w-10 mb-3" />
+            <EditorialText className="text-xs tracking-[0.14em] text-[#9B7D4E] font-medium mb-2" delay={0.04}>
               Studio Journey (Demo Timeline)
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl font-medium text-[#191919]">
+            </EditorialText>
+            <EditorialHeading className="font-editorial text-3xl sm:text-5xl font-medium text-[#191919]">
               Eight Seasons of Storytelling
-            </h2>
+            </EditorialHeading>
           </div>
 
           <div className="divide-y divide-[#EAE4DA] border-y border-[#EAE4DA]">
-            {STUDIO_TIMELINE.map((step) => (
-              <div
-                key={step.year}
-                className="py-7 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline"
-              >
-                <p className="md:col-span-2 font-editorial text-3xl text-[#9B7D4E] tabular-nums">
-                  {step.year}
-                </p>
-                <h3 className="md:col-span-4 font-editorial text-2xl text-[#191919]">
-                  {step.title}
-                </h3>
-                <p className="md:col-span-6 text-sm text-[#5F5A53] leading-relaxed">
-                  {step.description}
-                </p>
-              </div>
+            {STUDIO_TIMELINE.map((step, idx) => (
+              <Reveal key={step.year} delay={idx * 0.05} y={12}>
+                <div className="py-7 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
+                  <p className="md:col-span-2 font-editorial text-3xl text-[#9B7D4E] tabular-nums">
+                    {step.year}
+                  </p>
+                  <h3 className="md:col-span-4 font-editorial text-2xl text-[#191919]">
+                    {step.title}
+                  </h3>
+                  <p className="md:col-span-6 text-sm text-[#5F5A53] leading-relaxed">
+                    {step.description}
+                  </p>
+                </div>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -165,31 +172,31 @@ export default function AboutPage() {
         <section className="bg-[#EAE4DA]/45 border-y border-[#EAE4DA] py-20 lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <p className="text-xs tracking-[0.14em] text-[#9B7D4E] font-medium mb-2">
+              <HairlineRule className="w-10 mb-3" />
+              <EditorialText className="text-xs tracking-[0.14em] text-[#9B7D4E] font-medium mb-2" delay={0.04}>
                 Creative Collective · Fictional Profiles
-              </p>
-              <h2 className="font-editorial text-3xl sm:text-5xl font-medium text-[#191919]">
+              </EditorialText>
+              <EditorialHeading className="font-editorial text-3xl sm:text-5xl font-medium text-[#191919]">
                 Meet the 12 Specialists
-              </h2>
+              </EditorialHeading>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {TEAM_MEMBERS.map((member) => (
-                <div
-                  key={member.id}
-                  className="flex items-center gap-4 p-5 rounded-sm bg-white border border-[#EAE4DA]"
-                >
-                  <div className="h-14 w-14 rounded-full bg-[#191919] text-[#B89A69] font-editorial text-lg font-semibold flex items-center justify-center shrink-0">
-                    {member.initials}
+              {TEAM_MEMBERS.map((member, idx) => (
+                <Reveal key={member.id} delay={(idx % 3) * 0.05} y={14}>
+                  <div className="flex items-center gap-4 p-5 rounded-sm bg-white border border-[#EAE4DA] hover:border-[#B89A69]/60 transition-colors">
+                    <div className="h-14 w-14 rounded-full bg-[#191919] text-[#B89A69] font-editorial text-lg font-semibold flex items-center justify-center shrink-0">
+                      {member.initials}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-medium text-sm text-[#191919] truncate">{member.name}</h3>
+                      <p className="text-xs text-[#9B7D4E] truncate">{member.role}</p>
+                      <p className="text-xs text-[#5F5A53] mt-0.5 truncate">
+                        {member.specialty} · {member.experience}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="font-medium text-sm text-[#191919] truncate">{member.name}</h3>
-                    <p className="text-xs text-[#9B7D4E] truncate">{member.role}</p>
-                    <p className="text-xs text-[#5F5A53] mt-0.5 truncate">
-                      {member.specialty} · {member.experience}
-                    </p>
-                  </div>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -198,21 +205,24 @@ export default function AboutPage() {
         {/* Sample Awards & Recognition */}
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-24">
           <div className="max-w-2xl mb-10">
-            <p className="text-xs tracking-[0.14em] text-[#9B7D4E] font-medium mb-2">
+            <HairlineRule className="w-10 mb-3" />
+            <EditorialText className="text-xs tracking-[0.14em] text-[#9B7D4E] font-medium mb-2" delay={0.04}>
               Clearly Fictional Sample Content
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl font-medium text-[#191919]">
+            </EditorialText>
+            <EditorialHeading className="font-editorial text-3xl sm:text-5xl font-medium text-[#191919]">
               Sample Awards &amp; Features
-            </h2>
+            </EditorialHeading>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
-            {SAMPLE_AWARDS.map((award) => (
-              <div key={award.title} className="p-6 rounded-sm border border-[#EAE4DA] bg-white">
-                <p className="text-xs text-[#9B7D4E] tabular-nums mb-2">{award.year}</p>
-                <h3 className="font-editorial text-2xl text-[#191919] mb-2">{award.title}</h3>
-                <p className="text-xs text-[#5F5A53]">{award.org}</p>
-              </div>
+            {SAMPLE_AWARDS.map((award, idx) => (
+              <Reveal key={award.title} delay={idx * 0.05} y={14}>
+                <div className="h-full p-6 rounded-sm border border-[#EAE4DA] bg-white hover:border-[#B89A69]/60 transition-colors">
+                  <p className="text-xs text-[#9B7D4E] tabular-nums mb-2">{award.year}</p>
+                  <h3 className="font-editorial text-2xl text-[#191919] mb-2">{award.title}</h3>
+                  <p className="text-xs text-[#5F5A53]">{award.org}</p>
+                </div>
+              </Reveal>
             ))}
           </div>
 

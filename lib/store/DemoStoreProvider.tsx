@@ -101,7 +101,20 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       if (saved) {
         if (Array.isArray(saved.bookings)) setBookings(saved.bookings);
         if (Array.isArray(saved.calendar)) setCalendar(saved.calendar);
-        if (Array.isArray(saved.portfolio) && saved.portfolio.length > 0) setPortfolio(saved.portfolio);
+        if (Array.isArray(saved.portfolio) && saved.portfolio.length > 0) {
+          const freshPf06 = INITIAL_PORTFOLIO.find((item) => item.id === 'pf-06');
+          const patchedPortfolio = saved.portfolio.map((item) => {
+            if (
+              freshPf06 &&
+              item.id === 'pf-06' &&
+              item.image === '/images/portrait_royal_bride.jpg'
+            ) {
+              return freshPf06;
+            }
+            return item;
+          });
+          setPortfolio(patchedPortfolio);
+        }
         if (Array.isArray(saved.packages) && saved.packages.length > 0) setPackages(saved.packages);
         if (Array.isArray(saved.testimonials) && saved.testimonials.length > 0) setTestimonials(saved.testimonials);
         if (Array.isArray(saved.albumTracking) && saved.albumTracking.length > 0) setAlbumTracking(saved.albumTracking);

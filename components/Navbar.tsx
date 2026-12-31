@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { MagneticLink } from './MotionPrimitives';
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
@@ -27,14 +28,21 @@ const SECONDARY_MOBILE_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [darkGlass, setDarkGlass] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const threshold = pathname === '/' ? Math.max(260, window.innerHeight * 0.56) : 120;
+      setDarkGlass(window.scrollY > threshold);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [pathname]);
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -45,21 +53,24 @@ export function Navbar() {
     <header
       className={cn(
         'sticky top-0 z-40 w-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] border-b no-print',
-        scrolled
-          ? 'bg-[#F8F6F1]/82 backdrop-blur-lg border-[#D8CFC0] shadow-[0_8px_28px_rgba(25,25,25,0.06)]'
-          : 'bg-[#F8F6F1] border-[#EAE4DA]/80 shadow-none'
+        darkGlass
+          ? 'bg-[#191919]/82 backdrop-blur-md border-[#B89A69]/35 shadow-[0_10px_30px_rgba(0,0,0,0.22)] text-[#F8F6F1]'
+          : 'bg-[#F8F6F1] border-[#EAE4DA]/80 shadow-none text-[#191919]'
       )}
     >
       <div
         className={cn(
           'mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8 transition-[height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
-          scrolled ? 'h-[58px]' : 'h-16'
+          darkGlass ? 'h-[58px]' : 'h-16'
         )}
       >
         {/* Zone 1: Single-element Brand Wordmark */}
         <Link
           href="/"
-          className="font-editorial text-2xl sm:text-[26px] font-semibold tracking-[0.18em] text-[#191919] whitespace-nowrap shrink-0 transition-opacity duration-200 hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B89A69] rounded-sm"
+          className={cn(
+            'font-editorial text-2xl sm:text-[26px] font-semibold tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors duration-200 hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B89A69] rounded-sm',
+            darkGlass ? 'text-[#F8F6F1]' : 'text-[#191919]'
+          )}
         >
           LUMORA
         </Link>
@@ -74,7 +85,13 @@ export function Navbar() {
                 href={link.href}
                 className={cn(
                   'group relative py-1 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B89A69] rounded-sm',
-                  active ? 'text-[#191919]' : 'text-[#5F5A53] hover:text-[#191919]'
+                  darkGlass
+                    ? active
+                      ? 'text-[#F8F6F1]'
+                      : 'text-[#F8F6F1]/75 hover:text-[#F8F6F1]'
+                    : active
+                      ? 'text-[#191919]'
+                      : 'text-[#5F5A53] hover:text-[#191919]'
                 )}
               >
                 {link.label}
@@ -87,7 +104,7 @@ export function Navbar() {
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-0.5 h-[1.5px] origin-left scale-x-0 bg-[#B89A69]/75 transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
+                    className="absolute inset-x-0 -bottom-0.5 h-[1.5px] origin-left scale-x-0 bg-[#B89A69]/85 transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
                   />
                 )}
               </Link>
@@ -95,20 +112,33 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Trigger */}
+        {/* Zone 3: Single Primary Action (Magnetic CTA) + Mobile Trigger */}
         <div className="flex items-center gap-3 shrink-0">
-          <Link
-            href="/availability"
-            className="lux-btn hidden sm:inline-flex items-center justify-center rounded-full bg-[#191919] px-5 py-2.5 text-xs font-medium tracking-[0.06em] text-[#F8F6F1] hover:bg-[#B89A69] hover:text-[#191919] whitespace-nowrap shrink-0"
-          >
-            Check Availability
-          </Link>
+          <div className="hidden sm:block">
+            <MagneticLink
+              href="/availability"
+              strength={0.26}
+              className={cn(
+                'lux-btn inline-flex items-center justify-center rounded-full px-5 py-2.5 text-xs font-medium tracking-[0.06em] whitespace-nowrap shrink-0',
+                darkGlass
+                  ? 'bg-[#B89A69] text-[#191919] hover:bg-[#F8F6F1] hover:text-[#191919]'
+                  : 'bg-[#191919] text-[#F8F6F1] hover:bg-[#B89A69] hover:text-[#191919]'
+              )}
+            >
+              Check Availability
+            </MagneticLink>
+          </div>
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[#EAE4DA] text-[#191919] hover:bg-[#EAE4DA] transition-all duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B89A69]"
+            className={cn(
+              'inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border transition-all duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B89A69]',
+              darkGlass
+                ? 'border-[#B89A69]/40 text-[#F8F6F1] hover:bg-white/10'
+                : 'border-[#EAE4DA] text-[#191919] hover:bg-[#EAE4DA]'
+            )}
           >
             <AnimatePresence mode="wait" initial={false}>
               {mobileOpen ? (
@@ -145,7 +175,12 @@ export function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden overflow-hidden border-t border-[#EAE4DA] bg-[#F8F6F1]/92 backdrop-blur-lg"
+            className={cn(
+              'lg:hidden overflow-hidden border-t backdrop-blur-lg',
+              darkGlass
+                ? 'border-[#B89A69]/25 bg-[#191919]/95 text-[#F8F6F1]'
+                : 'border-[#EAE4DA] bg-[#F8F6F1]/94 text-[#191919]'
+            )}
           >
             <div className="px-5 py-5 flex flex-col gap-1">
               {NAV_LINKS.map((link, idx) => {
@@ -161,8 +196,10 @@ export function Navbar() {
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        'py-2.5 text-base font-editorial tracking-wide border-b border-[#EAE4DA]/60 flex items-center justify-between transition-colors',
-                        active ? 'text-[#191919] font-semibold' : 'text-[#5F5A53] hover:text-[#191919]'
+                        'py-2.5 text-base font-editorial tracking-wide border-b flex items-center justify-between transition-colors',
+                        darkGlass
+                          ? cn('border-white/10', active ? 'text-[#F8F6F1] font-semibold' : 'text-[#F8F6F1]/75 hover:text-[#F8F6F1]')
+                          : cn('border-[#EAE4DA]/60', active ? 'text-[#191919] font-semibold' : 'text-[#5F5A53] hover:text-[#191919]')
                       )}
                     >
                       <span>{link.label}</span>
@@ -178,7 +215,12 @@ export function Navbar() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className="py-2 px-3 rounded-md border border-[#EAE4DA] bg-white/60 text-xs font-medium text-[#191919] text-center hover:bg-[#EAE4DA] transition-colors"
+                    className={cn(
+                      'py-2 px-3 rounded-md border text-xs font-medium text-center transition-colors',
+                      darkGlass
+                        ? 'border-white/15 bg-white/5 text-[#F8F6F1] hover:bg-white/12'
+                        : 'border-[#EAE4DA] bg-white/60 text-[#191919] hover:bg-[#EAE4DA]'
+                    )}
                   >
                     {link.label}
                   </Link>
@@ -188,7 +230,12 @@ export function Navbar() {
               <Link
                 href="/availability"
                 onClick={() => setMobileOpen(false)}
-                className="lux-btn mt-4 inline-flex items-center justify-center rounded-full bg-[#191919] px-5 py-3 text-xs font-medium tracking-[0.06em] text-[#F8F6F1]"
+                className={cn(
+                  'lux-btn mt-4 inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-medium tracking-[0.06em]',
+                  darkGlass
+                    ? 'bg-[#B89A69] text-[#191919]'
+                    : 'bg-[#191919] text-[#F8F6F1]'
+                )}
               >
                 Check Availability
               </Link>

@@ -8,6 +8,7 @@ import { useDemoStore } from '@/lib/store/DemoStoreProvider';
 import { FAQ_ITEMS } from '@/lib/data/faq';
 import { generateDemoId } from '@/lib/utils';
 import { FAQAccordion } from './FAQAccordion';
+import { EditorialHeading, EditorialText, HairlineRule } from './MotionPrimitives';
 
 export function ContactView() {
   const searchParams = useSearchParams();
@@ -66,16 +67,17 @@ export function ContactView() {
   return (
     <div className="bg-[#F8F6F1]">
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-12 border-b border-[#EAE4DA]">
-        <p className="text-xs tracking-[0.16em] text-[#9B7D4E] font-medium mb-3">
+        <HairlineRule className="w-12 mb-4" />
+        <EditorialText className="text-xs tracking-[0.16em] text-[#9B7D4E] font-medium mb-3" delay={0.04}>
           Contact · Fictional Studio Details
-        </p>
-        <h1 className="font-editorial text-4xl sm:text-6xl font-medium text-[#191919] leading-[1.08] mb-3">
+        </EditorialText>
+        <EditorialHeading as="h1" className="font-editorial text-4xl sm:text-6xl font-medium text-[#191919] leading-[1.08] mb-3">
           Let&apos;s Begin Your Story
-        </h1>
-        <p className="text-sm sm:text-base text-[#5F5A53] max-w-2xl">
+        </EditorialHeading>
+        <EditorialText className="text-sm sm:text-base text-[#5F5A53] max-w-2xl" delay={0.1}>
           All contact addresses, phone numbers, and social buttons below are clearly marked non-functional demo
           placeholders. Inquiries submitted via the form are stored locally inside the Demo Admin Dashboard.
-        </p>
+        </EditorialText>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
@@ -279,12 +281,13 @@ export function ContactView() {
       <section className="bg-white border-t border-[#EAE4DA] py-16 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10">
-            <p className="text-xs tracking-[0.14em] text-[#9B7D4E] font-medium mb-2">
+            <HairlineRule className="w-10 mb-3" />
+            <EditorialText className="text-xs tracking-[0.14em] text-[#9B7D4E] font-medium mb-2" delay={0.04}>
               Frequently Asked Questions · Demo Policies
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl font-medium text-[#191919]">
+            </EditorialText>
+            <EditorialHeading className="font-editorial text-3xl sm:text-5xl font-medium text-[#191919]">
               Everything You Need to Know
-            </h2>
+            </EditorialHeading>
           </div>
           <FAQAccordion items={FAQ_ITEMS} showCategoryFilter />
         </div>

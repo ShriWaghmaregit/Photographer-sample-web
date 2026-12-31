@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { Camera } from 'lucide-react';
 import { cn, getToneFilterClass } from '@/lib/utils';
 import type { ImageTone } from '@/lib/types';
@@ -13,6 +14,7 @@ interface EditorialImageProps {
   objectPosition?: string;
   tone?: ImageTone;
   priority?: boolean;
+  reveal?: boolean;
   fallbackTitle?: string;
 }
 
@@ -24,6 +26,7 @@ export function EditorialImage({
   objectPosition = 'center center',
   tone,
   priority = false,
+  reveal = true,
   fallbackTitle,
 }: EditorialImageProps) {
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -55,6 +58,31 @@ export function EditorialImage({
     );
   }
 
+  const shouldReveal = reveal && !priority;
+
+  const imgElement = (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      ref={imgRef}
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      loading={priority ? 'eager' : 'lazy'}
+      onLoad={() => setLoaded(true)}
+      onError={() => {
+        setFailed(true);
+        setLoaded(true);
+      }}
+      style={{ objectPosition }}
+      className={cn(
+        'h-full w-full object-cover transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
+        loaded ? 'opacity-100' : 'opacity-0',
+        getToneFilterClass(tone),
+        imgClassName
+      )}
+    />
+  );
+
   return (
     <div className={cn('relative overflow-hidden bg-[#EAE4DA]', className)}>
       {/* Subtle skeleton shimmer only while image is actively loading */}
@@ -65,26 +93,19 @@ export function EditorialImage({
         />
       )}
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        ref={imgRef}
-        src={src}
-        alt={alt}
-        referrerPolicy="no-referrer"
-        loading={priority ? 'eager' : 'lazy'}
-        onLoad={() => setLoaded(true)}
-        onError={() => {
-          setFailed(true);
-          setLoaded(true);
-        }}
-        style={{ objectPosition }}
-        className={cn(
-          'h-full w-full object-cover transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
-          loaded ? 'opacity-100' : 'opacity-0',
-          getToneFilterClass(tone),
-          imgClassName
-        )}
-      />
+      {shouldReveal ? (
+        <motion.div
+          initial={{ opacity: 0.92, scale: 1.06 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+          className="h-full w-full will-change-transform"
+        >
+          {imgElement}
+        </motion.div>
+      ) : (
+        imgElement
+      )}
     </div>
   );
 }

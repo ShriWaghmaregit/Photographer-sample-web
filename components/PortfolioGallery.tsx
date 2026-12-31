@@ -8,6 +8,7 @@ import { PORTFOLIO_CATEGORIES } from '@/lib/data/portfolio';
 import type { PortfolioCategory, PortfolioItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { EditorialImage } from './EditorialImage';
+import { EditorialHeading, EditorialText, HairlineRule } from './MotionPrimitives';
 import { PinZoomShowcase } from './PinZoomShowcase';
 
 export function PortfolioGallery() {
@@ -56,18 +57,19 @@ export function PortfolioGallery() {
   return (
     <div className="bg-[#F8F6F1]">
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-10 border-b border-[#EAE4DA]">
-        <p className="text-xs tracking-[0.16em] text-[#9B7D4E] font-medium mb-3">
+        <HairlineRule className="w-12 mb-4" />
+        <EditorialText className="text-xs tracking-[0.16em] text-[#9B7D4E] font-medium mb-3" delay={0.04}>
           Portfolio · {portfolio.length} Curated Entries
-        </p>
+        </EditorialText>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <h1 className="font-editorial text-4xl sm:text-6xl font-medium text-[#191919] leading-[1.08] mb-3">
+            <EditorialHeading as="h1" className="font-editorial text-4xl sm:text-6xl font-medium text-[#191919] leading-[1.08] mb-3">
               Wedding Stories Archive
-            </h1>
-            <p className="text-sm sm:text-base text-[#5F5A53] max-w-2xl">
+            </EditorialHeading>
+            <EditorialText className="text-sm sm:text-base text-[#5F5A53] max-w-2xl" delay={0.1}>
               Browse sample ceremonies, candid portraiture, and cinematic film frames. Select any photograph to inspect
               it in fullscreen with lighting and lens details.
-            </p>
+            </EditorialText>
           </div>
           <p className="text-xs text-[#5F5A53] tabular-nums">
             Showing {filtered.length} of {portfolio.length} sample works
@@ -267,6 +269,7 @@ export function PortfolioGallery() {
                 objectPosition={activeItem.objectPosition}
                 tone={activeItem.tone}
                 fallbackTitle={activeItem.title}
+                reveal={false}
                 className="w-full h-full max-h-[62vh] lg:max-h-[82vh] rounded-sm"
                 imgClassName="object-contain bg-black"
               />

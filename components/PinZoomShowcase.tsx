@@ -31,27 +31,28 @@ export function PinZoomShowcase({
   ctaHref = '/portfolio',
 }: PinZoomShowcaseProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const frameRef = useRef<HTMLDivElement | null>(null);
+  const clipFrameRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const progressRef = useRef<HTMLDivElement | null>(null);
   const copyRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
+    const clipFrame = clipFrameRef.current;
     const imageEl = imageRef.current;
     const progressEl = progressRef.current;
     const copyEl = copyRef.current;
-    if (!section || !imageEl) return;
+    if (!section || !imageEl || !clipFrame) return;
 
     const mm = gsap.matchMedia();
 
-    // Desktop & Tablet: true cinematic Pin & Zoom-In scroll transition
+    // Desktop & Tablet: Cinematic Inset-Card-to-Full-Viewport Scroll Expand + Pin & Zoom
     mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: '+=95%',
+          end: '+=105%',
           pin: true,
           scrub: 0.75,
           anticipatePin: 1,
@@ -60,9 +61,16 @@ export function PinZoomShowcase({
       });
 
       tl.fromTo(
+        clipFrame,
+        { clipPath: 'inset(7% 8% 7% 8% round 10px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power1.inOut' },
+        0
+      );
+
+      tl.fromTo(
         imageEl,
-        { scale: 1, yPercent: 0 },
-        { scale: 1.16, yPercent: -2, ease: 'none' },
+        { scale: 1.08, yPercent: 0 },
+        { scale: 1.0, yPercent: -1.5, ease: 'none' },
         0
       );
 
@@ -78,20 +86,35 @@ export function PinZoomShowcase({
       if (copyEl) {
         tl.fromTo(
           copyEl,
-          { y: 18, opacity: 0.88 },
-          { y: -12, opacity: 1, ease: 'none' },
+          { y: 20, opacity: 0.85 },
+          { y: 0, opacity: 1, ease: 'none' },
           0
         );
       }
     });
 
-    // Mobile: gentle non-pinned zoom so touch scrolling stays natural and effortless
+    // Mobile: gentle inset-to-full clip expansion without jarring pinning
     mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
       gsap.fromTo(
-        imageEl,
-        { scale: 1 },
+        clipFrame,
+        { clipPath: 'inset(3% 4% 3% 4% round 6px)' },
         {
-          scale: 1.09,
+          clipPath: 'inset(0% 0% 0% 0% round 0px)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 90%',
+            end: 'center center',
+            scrub: 0.5,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        imageEl,
+        { scale: 1.08 },
+        {
+          scale: 1.0,
           ease: 'none',
           scrollTrigger: {
             trigger: section,
@@ -112,8 +135,8 @@ export function PinZoomShowcase({
       className="relative z-[3] w-full bg-[#141413] text-[#F8F6F1] overflow-x-clip shadow-[0_-18px_48px_rgba(0,0,0,0.2)]"
     >
       <div
-        ref={frameRef}
-        className="relative w-full min-h-[72vh] md:h-[92vh] md:min-h-[600px] md:max-h-[960px] flex items-end overflow-hidden"
+        ref={clipFrameRef}
+        className="relative w-full min-h-[72vh] md:h-[92vh] md:min-h-[600px] md:max-h-[960px] flex items-end overflow-hidden will-change-[clip-path]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
