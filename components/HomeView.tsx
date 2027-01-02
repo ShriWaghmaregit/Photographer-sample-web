@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -29,8 +29,42 @@ import { TestimonialCard } from './TestimonialCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const HERO_SLIDES = [
+  {
+    src: '/images/hero_wedding_couple.jpg',
+    alt: 'Indian wedding couple walking hand in hand across a sunlit sandstone palace courtyard',
+    objectPosition: 'center center',
+  },
+  {
+    src: '/images/ceremony_reception.jpg',
+    alt: 'Bride and groom sharing their first dance beneath chandeliers and string lights at night',
+    objectPosition: 'center center',
+  },
+  {
+    src: '/images/ceremony_haldi.jpg',
+    alt: 'Couple laughing together during a joyful Haldi ceremony with floating marigold petals',
+    objectPosition: 'center 20%',
+  },
+  {
+    src: '/images/ceremony_mehendi.jpg',
+    alt: 'Detailed close-up of bridal mehendi and antique gold bangles',
+    objectPosition: 'center center',
+  },
+  {
+    src: '/images/portrait_royal_bride.jpg',
+    alt: 'Fine-art bridal portrait bathed in soft heritage window light',
+    objectPosition: 'center 18%',
+  },
+  {
+    src: '/images/ceremony_groom_pheras.jpg',
+    alt: 'Indian groom in an ivory embroidered sherwani walking through candlelit heritage palace arches toward the mandap',
+    objectPosition: 'center 18%',
+  },
+];
+
 export function HomeView() {
   const { portfolio, packages, testimonials } = useDemoStore();
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const heroRef = useRef<HTMLElement | null>(null);
   const philosophyParallaxRef = useRef<HTMLDivElement | null>(null);
   const brideParallaxRef = useRef<HTMLDivElement | null>(null);
@@ -88,6 +122,14 @@ export function HomeView() {
     return () => mm.revert();
   }, []);
 
+  // Automatically switch hero background photograph every 2 seconds
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHeroSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const featuredPortfolio = portfolio.filter((p) => p.featured).slice(0, 6);
   const previewServices = [
     SERVICES.find((s) => s.slug === 'wedding-photography')!,
@@ -112,16 +154,27 @@ export function HomeView() {
             initial={{ scale: 1.06, opacity: 0.85 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 1.35, ease: [0.16, 1, 0.3, 1] }}
-            className="h-full w-full"
+            className="relative h-full w-full"
           >
-            <EditorialImage
-              src="/images/hero_wedding_couple.jpg"
-              alt="Indian wedding couple walking hand in hand across a sunlit sandstone palace courtyard"
-              priority
-              className="h-full w-full"
-              imgClassName="object-center animate-hero-kenburns"
-              fallbackTitle="LUMORA — Wedding Stories"
-            />
+            {HERO_SLIDES.map((slide, idx) => {
+              const isActive = idx === heroSlideIndex;
+              return (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  key={slide.src}
+                  src={slide.src}
+                  alt={slide.alt}
+                  referrerPolicy="no-referrer"
+                  loading="eager"
+                  aria-hidden={!isActive}
+                  style={{ objectPosition: slide.objectPosition }}
+                  className={[
+                    'absolute inset-0 h-full w-full object-cover animate-hero-kenburns transition-opacity duration-700 ease-out will-change-[opacity,transform]',
+                    isActive ? 'opacity-100 z-[1]' : 'opacity-0 z-0 pointer-events-none',
+                  ].join(' ')}
+                />
+              );
+            })}
           </motion.div>
         </motion.div>
 
@@ -586,7 +639,7 @@ export function HomeView() {
                 Experience the full client booking flow — select your date, build an estimate, submit a demo request, and
                 watch it appear inside the Demo Admin Dashboard.
               </EditorialText>
-              <div className="flex flex-wrap items-center justify-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <MagneticLink
                   href="/booking"
                   className="lux-btn group inline-flex items-center gap-2 rounded-full bg-[#B89A69] px-8 py-3.5 text-xs sm:text-[13px] font-medium tracking-[0.06em] text-[#191919] hover:bg-[#F8F6F1] whitespace-nowrap"
@@ -600,6 +653,20 @@ export function HomeView() {
                 >
                   <span>Preview Admin Dashboard</span>
                 </Link>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <MagneticLink
+                  href="/availability"
+                  className="lux-btn inline-flex items-center gap-2 rounded-full border border-[#F8F6F1]/45 bg-[#191919]/40 px-7 py-3 text-xs sm:text-[13px] font-medium tracking-[0.06em] text-[#F8F6F1] hover:bg-[#F8F6F1] hover:text-[#191919] whitespace-nowrap"
+                >
+                  <span>Check Your Date</span>
+                </MagneticLink>
+                <MagneticLink
+                  href="/estimator"
+                  className="lux-btn inline-flex items-center gap-2 rounded-full border border-[#B89A69]/60 bg-[#B89A69]/10 px-7 py-3 text-xs sm:text-[13px] font-medium tracking-[0.06em] text-[#E6D3B0] hover:bg-[#B89A69] hover:text-[#191919] whitespace-nowrap"
+                >
+                  <span>Customize in Estimator</span>
+                </MagneticLink>
               </div>
             </div>
           </div>
